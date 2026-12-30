@@ -13,6 +13,7 @@ stages:
     cmd: python -m src.baseline
     deps:
       - src/baseline.py
+      - src/tracking.py
       - data/prepared
     metrics:
       - metrics/baseline.json:
@@ -22,6 +23,7 @@ stages:
     cmd: python -m src.train
     deps:
       - src/train.py
+      - src/tracking.py
       - src/model.py
       - src/features.py
       - data/prepared

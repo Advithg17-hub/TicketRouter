@@ -9,10 +9,7 @@ from evidently import Report
 from evidently.presets import DataDriftPreset
 
 
-API_URL = os.getenv(
-    "TICKETROUTER_API_URL",
-    "https://ticketrouter-api.onrender.com/api/tickets"
-)
+API_URL = os.getenv("TICKETROUTER_API_URL", "").strip()
 
 REFERENCE_PATH = "reference_monitoring.csv"
 REPORT_DIR = "reports"
@@ -42,7 +39,9 @@ def build_monitoring_features(
 
 
 def fetch_production_tickets():
-    response = requests.get(API_URL, timeout=60)
+    if not API_URL:
+        raise RuntimeError("Set TICKETROUTER_API_URL to your own API /api/tickets endpoint.")
+    response = requests.get(API_URL, params={"limit": 200}, timeout=60)
     response.raise_for_status()
 
     tickets = response.json().get("tickets", [])

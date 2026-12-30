@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: advith-ticketrouter-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: TICKETROUTER_CORS_ORIGINS
+        sync: false
+      - key: TICKETROUTER_DB
+        value: /tmp/ticketrouter.db
+  - type: web
+    name: advith-ticketrouter-ui
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false

@@ -37,3 +37,8 @@ frontend/.env.*
 
 # Runtime-generated files (URLs, logs, process state)
 runtime/
+
+# Private DVC overrides and downloaded model release archives
+.dvc/config.local
+release/
+.ticketrouter_artifacts/

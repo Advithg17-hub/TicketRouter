@@ -1,5 +1,6 @@
 
 import json
+import os
 import random
 import time
 from pathlib import Path
@@ -85,6 +86,7 @@ def main():
     random.seed(tp["seed"])
     np.random.seed(tp["seed"])
     torch.manual_seed(tp["seed"])
+    torch.set_num_threads(int(os.getenv("TICKETROUTER_TORCH_THREADS", "2")))
 
     # --------------------------------------------------
     # 2. Load prepared datasets
@@ -425,10 +427,12 @@ def main():
         ) as file:
             json.dump(metrics, file, indent=2)
 
-        mlflow.log_metric(
-            "train_seconds",
-            train_seconds
-        )
+        mlflow.log_metrics({
+            "train_seconds": train_seconds,
+            "test_accuracy": final_accuracy,
+            "test_macro_f1": final_macro_f1,
+            "best_val_macro_f1": best_val_macro_f1,
+        })
 
         print("\nTraining completed!")
         print("Final metrics:", metrics)

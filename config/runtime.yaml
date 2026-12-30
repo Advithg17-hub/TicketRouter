@@ -1,9 +1,9 @@
 project:
   name: ticketrouter
-  root: /content/ticketrouter
+  root: /content/TicketRouter_Completed
 
 github:
-  repository: https://github.com/scott2srikanth1/ticketrouter
+  repository: https://github.com/Advithg17-hub/TicketRouter
   branch: main
 
 services:
