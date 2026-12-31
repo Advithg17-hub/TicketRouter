@@ -44,10 +44,10 @@ def fetch_production_tickets():
     response = requests.get(API_URL, params={"limit": 200}, timeout=60)
     response.raise_for_status()
 
-    tickets = response.json().get("tickets", [])
-
-    if not tickets:
-        raise RuntimeError("No production tickets available.")
+    payload = response.json()
+    if not isinstance(payload, dict) or not isinstance(payload.get("tickets"), list):
+        raise ValueError("API response must contain a tickets list.")
+    tickets = payload["tickets"]
 
     return pd.DataFrame([
         {
@@ -56,7 +56,7 @@ def fetch_production_tickets():
             "queue": t.get("predicted_queue")
         }
         for t in tickets
-    ])
+    ], columns=["subject", "description", "queue"])
 
 
 def run_monitoring():
@@ -78,6 +78,27 @@ def run_monitoring():
     reference["queue"] = reference["queue"].astype(str)
 
     production_raw = fetch_production_tickets()
+
+    if production_raw.empty:
+        output = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "status": "NO DATA",
+            "reference_records": len(reference),
+            "current_records": 0,
+            "drift_evaluated": False,
+            "drifted_columns": None,
+            "total_columns": None,
+            "drift_share": None,
+            "features": [],
+            "message": "No tickets to compare; drift not evaluated."
+        }
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        json_path = f"{REPORT_DIR}/monitoring_status_{timestamp}.json"
+        with open(json_path, "w") as f:
+            json.dump(output, f, indent=2)
+        print(json.dumps(output, indent=2))
+        print(f"\nJSON report: {json_path}")
+        return output
 
     current = build_monitoring_features(production_raw)
 
@@ -120,6 +141,7 @@ def run_monitoring():
         "status": status,
         "reference_records": len(reference),
         "current_records": len(current),
+        "drift_evaluated": True,
         "total_columns": len(features),
         "drifted_columns": drifted_count,
         "drift_share": drift_share,

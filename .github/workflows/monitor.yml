@@ -35,6 +35,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-monitor.txt
 
+      - name: Test monitoring edge cases
+        run: python -m unittest discover -s monitoring -p test_monitor.py
+
       - name: Run Evidently monitoring
         env:
           TICKETROUTER_API_URL: ${{ vars.TICKETROUTER_API_URL }}
@@ -62,6 +65,15 @@ jobs:
 
           with open(files[-1]) as f:
               data = json.load(f)
+
+          if data["status"] == "NO DATA":
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write("# TicketRouter Evidently Monitoring\n\n")
+                  f.write("**Status:** NO DATA\n\n")
+                  f.write(f"- Reference records: {data['reference_records']}\n")
+                  f.write("- Current records: 0\n\n")
+                  f.write("No tickets to compare; drift not evaluated.\n")
+              raise SystemExit(0)
 
           lines = [
               "# TicketRouter Evidently Monitoring",
